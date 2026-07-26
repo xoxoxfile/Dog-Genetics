@@ -1,0 +1,6 @@
+{
+  "name": "개유전 Lab (Dog Genetics) v0.02",
+  "description": "다양한 견종 부모개를 선택하여 강아지의 유전 형질(모색, 귀 모양, 털 질감 등)과 멘델 유전 확률을 시뮬레이션하고 사진 합성을 통해 새로운 자식 강아지를 만나보세요.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
