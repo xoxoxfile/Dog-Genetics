@@ -37,6 +37,15 @@ enum class DogSize(val displayNameKr: String, val displayNameEn: String) {
     LARGE("대형견 (Large)", "Large")
 }
 
+enum class DogTemperament(val displayNameKr: String, val displayNameEn: String, val emoji: String, val description: String) {
+    FRIENDLY("온순 & 친화적", "Friendly & Gentle", "😊", "사람과 타 동물에게 우호적이고 따뜻한 성격"),
+    LOYAL("충직 & 용맹함", "Loyal & Courageous", "🛡️", "주인에게 강한 충성심과 높은 경계심을 바치는 성격"),
+    PLAYFUL("활발 & 명랑함", "Playful & Energetic", "🎾", "에너지가 가득하고 놀이를 좋아하는 활달한 성격"),
+    INTELLIGENT("영리 & 침착함", "Intelligent & Calm", "🧠", "상황 판단이 빠르고 지능이 높은 똑똑한 성격"),
+    AFFECTIONATE("애교 만점 & 사랑스러움", "Affectionate", "💕", "주인 품을 좋아하고 사랑스러움을 발산하는 성격"),
+    ALERT("경계 & 당당함", "Alert & Watchful", "⚡", "주변에 민감하고 자신감 넘치는 당당한 성격")
+}
+
 data class Genotype(
     val agouti: String = "Ay/Ay",       // Pattern (Ay: Sable/Yellow, at: Tan points)
     val blackBrown: String = "B/B",     // Black (B) vs Chocolate (b)
@@ -44,10 +53,11 @@ data class Genotype(
     val merle: String = "m/m",          // Merle (M: merle, m: non-merle)
     val earGene: String = "ef/ef",      // Ear (Ep: Pointy, ef: Floppy)
     val furGene: String = "cu/cu",      // Fur (Cu: Curly, cu: Straight)
-    val sizeGene: String = "S/S"        // Size (S: Large, s: Small)
+    val sizeGene: String = "S/S",       // Size (S: Large, s: Small)
+    val temperamentGene: String = "Tp/tp" // Temperament (Tp: Active/Social, tp: Calm/Loyal)
 ) {
     fun toSummaryString(): String {
-        return "Agouti:$agouti | Color:$blackBrown | Ext:$extension | Merle:$merle | Ear:$earGene | Fur:$furGene | Size:$sizeGene"
+        return "Agouti:$agouti | Color:$blackBrown | Ext:$extension | Merle:$merle | Ear:$earGene | Fur:$furGene | Size:$sizeGene | Temp:$temperamentGene"
     }
 }
 
@@ -76,6 +86,7 @@ data class DogParent(
     val earType: EarType,
     val furTexture: FurTexture,
     val size: DogSize,
+    val temperament: DogTemperament = DogTemperament.FRIENDLY,
     val genotype: Genotype,
     val imageResName: String,
     val description: String,
@@ -98,6 +109,7 @@ data class Offspring(
     val earType: EarType,
     val furTexture: FurTexture,
     val size: DogSize,
+    val temperament: DogTemperament = DogTemperament.FRIENDLY,
     val traitsDescription: String,
     val photoUri: String,
     val timestamp: Long = System.currentTimeMillis(),
@@ -126,6 +138,7 @@ data class PhenotypeProbabilityDashboardData(
     val coatColorProbabilities: List<TraitProbability<CoatColor>>,
     val earTypeProbabilities: List<TraitProbability<EarType>>,
     val furTextureProbabilities: List<TraitProbability<FurTexture>>,
-    val sizeProbabilities: List<TraitProbability<DogSize>>
+    val sizeProbabilities: List<TraitProbability<DogSize>>,
+    val temperamentProbabilities: List<TraitProbability<DogTemperament>> = emptyList()
 )
 

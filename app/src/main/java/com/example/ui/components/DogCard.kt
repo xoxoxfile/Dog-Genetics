@@ -161,6 +161,7 @@ fun DogCard(
                     fontWeight = FontWeight.Bold,
                     color = genderColor,
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                 )
@@ -172,9 +173,11 @@ fun DogCard(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TraitChip(text = dog.coatColor.displayNameKr.take(4), color = Color(dog.coatColor.hexColor))
-                Spacer(modifier = Modifier.width(4.dp))
-                TraitChip(text = dog.earType.displayNameKr.take(4), color = genderColor)
+                TraitChip(text = dog.coatColor.displayNameKr.take(3), color = Color(dog.coatColor.hexColor))
+                Spacer(modifier = Modifier.width(3.dp))
+                TraitChip(text = dog.earType.displayNameKr.take(3), color = genderColor)
+                Spacer(modifier = Modifier.width(3.dp))
+                TraitChip(text = "${dog.temperament.emoji}${dog.temperament.displayNameKr.take(2)}", color = genderColor)
             }
 
             Spacer(modifier = Modifier.height(8.dp))

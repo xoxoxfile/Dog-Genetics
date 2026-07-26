@@ -55,6 +55,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.data.model.CoatColor
 import com.example.data.model.DogParent
 import com.example.data.model.DogSize
+import com.example.data.model.DogTemperament
 import com.example.data.model.EarType
 import com.example.data.model.FurTexture
 import com.example.data.model.Genotype
@@ -76,7 +77,7 @@ fun TraitProbabilityDashboard(
     }
 
     var selectedTraitIndex by remember { mutableIntStateOf(0) }
-    val categories = listOf("전체 요약", "🎨 모색", "👂 귀 모양", "🦮 털 질감", "📐 체구 크기")
+    val categories = listOf("전체 요약", "🎨 모색", "👂 귀 모양", "🦮 털 질감", "📐 체구 크기", "🧠 성격")
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -176,7 +177,15 @@ fun TraitProbabilityDashboard(
                         getColor = { primaryColor }
                     )
                 }
-
+                5 -> {
+                    val secondaryColor = MaterialTheme.colorScheme.secondary
+                    TraitCategoryBarChartSection(
+                        title = "🧠 성격 및 기질 (Temperament) 확률 분포",
+                        items = dashboardData.temperamentProbabilities,
+                        getLabel = { "${(it as DogTemperament).emoji} ${(it as DogTemperament).displayNameKr}" },
+                        getColor = { secondaryColor }
+                    )
+                }
             }
         }
     }
@@ -192,6 +201,7 @@ private fun OverviewTraitSummary(
         val topEar = dashboardData.earTypeProbabilities.firstOrNull()
         val topFur = dashboardData.furTextureProbabilities.firstOrNull()
         val topSize = dashboardData.sizeProbabilities.firstOrNull()
+        val topTemp = dashboardData.temperamentProbabilities.firstOrNull()
 
         Surface(
             color = AmberContainer.copy(alpha = 0.5f),
@@ -220,7 +230,8 @@ private fun OverviewTraitSummary(
                         text = "• 모색: ${topColor?.phenotype?.displayNameKr ?: ""} (${topColor?.probabilityPercent?.toInt() ?: 0}%)\n" +
                                 "• 귀: ${topEar?.phenotype?.displayNameKr ?: ""} (${topEar?.probabilityPercent?.toInt() ?: 0}%)\n" +
                                 "• 털: ${topFur?.phenotype?.displayNameKr ?: ""} (${topFur?.probabilityPercent?.toInt() ?: 0}%)\n" +
-                                "• 체구: ${topSize?.phenotype?.displayNameKr ?: ""} (${topSize?.probabilityPercent?.toInt() ?: 0}%)",
+                                "• 체구: ${topSize?.phenotype?.displayNameKr ?: ""} (${topSize?.probabilityPercent?.toInt() ?: 0}%)\n" +
+                                "• 성격: ${topTemp?.phenotype?.emoji ?: ""} ${topTemp?.phenotype?.displayNameKr ?: ""} (${topTemp?.probabilityPercent?.toInt() ?: 0}%)",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
@@ -255,6 +266,14 @@ private fun OverviewTraitSummary(
             title = "📐 체구 크기 확률",
             items = dashboardData.sizeProbabilities.map {
                 MiniTraitBarItem(it.phenotype.displayNameKr, it.probabilityPercent, tertiaryColor)
+            }
+        )
+
+        val secondaryColor = MaterialTheme.colorScheme.secondary
+        TraitMiniDistributionRow(
+            title = "🧠 성격 기질 확률",
+            items = dashboardData.temperamentProbabilities.map {
+                MiniTraitBarItem("${it.phenotype.emoji} ${it.phenotype.displayNameKr}", it.probabilityPercent, secondaryColor)
             }
         )
 

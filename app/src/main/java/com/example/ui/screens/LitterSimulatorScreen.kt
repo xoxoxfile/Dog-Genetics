@@ -320,7 +320,7 @@ fun PuppyLitterCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "귀: ${puppy.earType.displayNameKr.take(4)}",
+                text = "귀: ${puppy.earType.displayNameKr.take(3)} | ${puppy.temperament.emoji}${puppy.temperament.displayNameKr}",
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.Gray,
                 fontSize = 10.sp

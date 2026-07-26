@@ -39,6 +39,7 @@ import androidx.compose.ui.window.Dialog
 import com.example.data.model.CoatColor
 import com.example.data.model.DogParent
 import com.example.data.model.DogSize
+import com.example.data.model.DogTemperament
 import com.example.data.model.EarType
 import com.example.data.model.FurTexture
 import com.example.data.model.Gender
@@ -59,14 +60,17 @@ fun AddCustomParentDialog(
     var earType by remember { mutableStateOf(EarType.FLOPPY) }
     var furTexture by remember { mutableStateOf(FurTexture.STRAIGHT) }
     var size by remember { mutableStateOf(DogSize.MEDIUM) }
+    var temperament by remember { mutableStateOf(DogTemperament.FRIENDLY) }
 
     var extensionGeno by remember { mutableStateOf("E/e") }
     var blackBrownGeno by remember { mutableStateOf("B/b") }
     var earGeno by remember { mutableStateOf("Ep/ef") }
     var furGeno by remember { mutableStateOf("Cu/cu") }
+    var temperamentGeno by remember { mutableStateOf("Tp/tp") }
 
     var coatExpanded by remember { mutableStateOf(false) }
     var earExpanded by remember { mutableStateOf(false) }
+    var tempExpanded by remember { mutableStateOf(false) }
 
     val scrollState = rememberScrollState()
 
@@ -204,6 +208,39 @@ fun AddCustomParentDialog(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Temperament Dropdown
+                Text(text = "성격/기질 선택:", fontWeight = FontWeight.Bold)
+                ExposedDropdownMenuBox(
+                    expanded = tempExpanded,
+                    onExpandedChange = { tempExpanded = !tempExpanded }
+                ) {
+                    OutlinedTextField(
+                        value = "${temperament.emoji} ${temperament.displayNameKr}",
+                        onValueChange = {},
+                        readOnly = true,
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = tempExpanded) },
+                        modifier = Modifier
+                            .menuAnchor()
+                            .fillMaxWidth()
+                    )
+                    ExposedDropdownMenu(
+                        expanded = tempExpanded,
+                        onDismissRequest = { tempExpanded = false }
+                    ) {
+                        DogTemperament.values().forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text("${option.emoji} ${option.displayNameKr} (${option.description})") },
+                                onClick = {
+                                    temperament = option
+                                    tempExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Submit Button
@@ -221,11 +258,13 @@ fun AddCustomParentDialog(
                             earType = earType,
                             furTexture = furTexture,
                             size = size,
+                            temperament = temperament,
                             genotype = Genotype(
                                 extension = extensionGeno,
                                 blackBrown = blackBrownGeno,
                                 earGene = earGeno,
-                                furGene = furGeno
+                                furGene = furGeno,
+                                temperamentGene = temperamentGeno
                             ),
                             imageResName = if (gender == Gender.MOTHER) "img_dog_golden_1785024876068" else "img_dog_husky_1785024891815",
                             description = "사용자가 직접 추가한 $breedVal 강아지입니다.",

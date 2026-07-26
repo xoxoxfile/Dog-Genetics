@@ -3,6 +3,7 @@ package com.example.genetics
 import com.example.data.model.CoatColor
 import com.example.data.model.DogParent
 import com.example.data.model.DogSize
+import com.example.data.model.DogTemperament
 import com.example.data.model.EarType
 import com.example.data.model.FurTexture
 import com.example.data.model.Genotype
@@ -30,6 +31,7 @@ object GeneticsEngine {
         var earType = determineEarType(childGenotype)
         var furTexture = determineFurTexture(childGenotype)
         var size = determineSize(childGenotype)
+        var temperament = determineTemperament(childGenotype)
 
         // Roll for Genetic Mutation
         val mutation = rollForMutation(mutationRatePercent)
@@ -49,7 +51,7 @@ object GeneticsEngine {
         val breedMixName = calculateBreedMix(mother.breedName, father.breedName)
         val generatedName = if (puppyName.isNotBlank()) puppyName else generatePuppyName(mother.breedName, father.breedName)
         var description = "[F$childGen 세대 (Mother F${mother.generation} x Father F${father.generation})]\n" +
-                generateTraitDescription(mother, father, childGenotype, coatColor, earType, furTexture, size)
+                generateTraitDescription(mother, father, childGenotype, coatColor, earType, furTexture, size, temperament)
 
         if (mutation != null && mutation.isMutated) {
             description += "\n\n🧬 [특이 유전자 돌연변이 발생! - ${mutation.name}]\n${mutation.description}"
@@ -69,6 +71,7 @@ object GeneticsEngine {
             earType = earType,
             furTexture = furTexture,
             size = size,
+            temperament = temperament,
             traitsDescription = description,
             photoUri = imageUri,
             mutation = mutation,
@@ -155,8 +158,19 @@ object GeneticsEngine {
             merle = inheritLocus(mother.merle, father.merle),
             earGene = inheritLocus(mother.earGene, father.earGene),
             furGene = inheritLocus(mother.furGene, father.furGene),
-            sizeGene = inheritLocus(mother.sizeGene, father.sizeGene)
+            sizeGene = inheritLocus(mother.sizeGene, father.sizeGene),
+            temperamentGene = inheritLocus(mother.temperamentGene, father.temperamentGene)
         )
+    }
+
+    fun determineTemperament(genotype: Genotype): DogTemperament {
+        val tp = genotype.temperamentGene
+        return when {
+            tp == "Tp/Tp" -> DogTemperament.FRIENDLY
+            tp.contains("Tp") -> DogTemperament.PLAYFUL
+            tp == "tp/tp" -> DogTemperament.LOYAL
+            else -> DogTemperament.INTELLIGENT
+        }
     }
 
     private fun inheritLocus(motherLocus: String, fatherLocus: String): String {
@@ -279,14 +293,16 @@ object GeneticsEngine {
         color: CoatColor,
         ear: EarType,
         fur: FurTexture,
-        size: DogSize
+        size: DogSize,
+        temperament: DogTemperament = DogTemperament.FRIENDLY
     ): String {
         val colorDesc = "모색: 엄마(${mother.coatColor.displayNameKr})와 아빠(${father.coatColor.displayNameKr})의 유전 조합으로 ${color.displayNameKr} 모색을 물려받았습니다."
         val earDesc = "귀 형태: 유전자 ${childGeno.earGene}에 의해 ${ear.displayNameKr} 형태를 가집니다."
         val furDesc = "털 질감: ${fur.displayNameKr} 특성을 나타냅니다."
         val sizeDesc = "체구: ${size.displayNameKr} 체급으로 성장할 확률이 높습니다."
+        val tempDesc = "성격/기질: ${temperament.emoji} ${temperament.displayNameKr} (${temperament.description})"
 
-        return "$colorDesc\n$earDesc\n$furDesc\n$sizeDesc"
+        return "$colorDesc\n$earDesc\n$furDesc\n$sizeDesc\n$tempDesc"
     }
 
     fun generatePunnettSquare(motherGeno: Genotype, fatherGeno: Genotype): List<PunnettSquareItem> {
@@ -347,8 +363,20 @@ object GeneticsEngine {
                 motherAlleles = motherGeno.sizeGene,
                 fatherAlleles = fatherGeno.sizeGene,
                 resultingGenotype = inheritLocus(motherGeno.sizeGene, fatherGeno.sizeGene),
-                phenotypeDescription = "S=대형 체체(우성), s=소형 체형(열성)",
+                phenotypeDescription = "S=대형 체구(우성), s=소형 체형(열성)",
                 probabilityPercent = 25
+            )
+        )
+
+        // 6. Temperament
+        list.add(
+            PunnettSquareItem(
+                traitName = "성격/기질 유전자 (Temperament Tp / tp)",
+                motherAlleles = motherGeno.temperamentGene,
+                fatherAlleles = fatherGeno.temperamentGene,
+                resultingGenotype = inheritLocus(motherGeno.temperamentGene, fatherGeno.temperamentGene),
+                phenotypeDescription = "Tp=친근/활발(우성), tp=충직/신중(열성)",
+                probabilityPercent = 50
             )
         )
 
@@ -431,7 +459,27 @@ object GeneticsEngine {
             )
         }.sortedByDescending { it.probabilityPercent }
 
-        // 4. CoatColor (Combinations of extension, blackBrown, merle, agouti, sizeGene)
+        // 4. Temperament (4 combinations)
+        val mTemp = motherGeno.temperamentGene.split("/")
+        val fTemp = fatherGeno.temperamentGene.split("/")
+        val tempOutcomes = mutableListOf<Genotype>()
+        for (m in mTemp) {
+            for (f in fTemp) {
+                tempOutcomes.add(motherGeno.copy(temperamentGene = sortLocus(m, f)))
+            }
+        }
+        val tempCounts = tempOutcomes.groupingBy { determineTemperament(it) }.eachCount()
+        val tempTotal = tempOutcomes.size.toFloat()
+        val tempProbs = tempCounts.map { (type, count) ->
+            TraitProbability(
+                phenotype = type,
+                probabilityPercent = (count / tempTotal) * 100f,
+                ratioFraction = "$count/${tempOutcomes.size}",
+                genotypeExamples = tempOutcomes.filter { determineTemperament(it) == type }.map { it.temperamentGene }.distinct()
+            )
+        }.sortedByDescending { it.probabilityPercent }
+
+        // 5. CoatColor (Combinations of extension, blackBrown, merle, agouti, sizeGene)
         val mExt = motherGeno.extension.split("/")
         val fExt = fatherGeno.extension.split("/")
         val mBB = motherGeno.blackBrown.split("/")
@@ -485,7 +533,8 @@ object GeneticsEngine {
             coatColorProbabilities = colorProbs,
             earTypeProbabilities = earProbs,
             furTextureProbabilities = furProbs,
-            sizeProbabilities = sizeProbs
+            sizeProbabilities = sizeProbs,
+            temperamentProbabilities = tempProbs
         )
     }
 }

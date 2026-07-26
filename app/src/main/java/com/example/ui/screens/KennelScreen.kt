@@ -353,7 +353,7 @@ fun KennelPuppyCard(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "부모: 엄마(${puppy.motherBreed}) x 아빠(${puppy.fatherBreed})",
+                        text = "부모: 엄마(${puppy.motherBreed}) x 아빠(${puppy.fatherBreed}) | ${puppy.temperament.emoji}${puppy.temperament.displayNameKr}",
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.Gray,
                         fontSize = 11.sp
@@ -481,6 +481,7 @@ fun PuppyDetailDialog(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(text = "• 엄마 (Mother): ${puppy.motherName} (${puppy.motherBreed})", fontSize = 12.sp)
                         Text(text = "• 아빠 (Father): ${puppy.fatherName} (${puppy.fatherBreed})", fontSize = 12.sp)
+                        Text(text = "• 성격 (Temperament): ${puppy.temperament.emoji} ${puppy.temperament.displayNameKr} (${puppy.temperament.description})", fontSize = 12.sp)
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(text = "유전자형 (Genotype): ${puppy.genotype.toSummaryString()}", fontSize = 11.sp, color = Color.Gray)
                     }
